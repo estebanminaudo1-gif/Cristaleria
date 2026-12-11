@@ -10,7 +10,7 @@ export const InternalAssistantView: React.FC = () => {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés consultarme por cualquier siniestro o pedirme cambios en la plataforma: cambiar estados (con aviso automático por WhatsApp y email al asegurado), actualizar datos de contacto, asignar prestadores o coordinar visitas.',
+      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés consultarme por cualquier siniestro o pedirme cambios en la plataforma: cambiar estados (con aviso automático por email al asegurado), actualizar datos de contacto, asignar prestadores o coordinar visitas.',
       timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
     }
   ]);
