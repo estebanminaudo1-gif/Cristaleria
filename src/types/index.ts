@@ -59,6 +59,8 @@ export interface SiniestroCaso {
   // Datos del Asegurado
   aseguradoNombre: string;
   aseguradoTel: string;
+  aseguradoEmail?: string;
+  aceptaNotificaciones?: boolean;
   aseguradoDireccion: string;
   aseguradoCiudad: string;
   

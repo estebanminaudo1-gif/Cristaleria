@@ -8,7 +8,12 @@ export interface ChatMessageItem {
   isError?: boolean;
 }
 
-const DEFAULT_N8N_WEBHOOK = 'http://localhost:5678/webhook/e01e03b4-c954-4a5e-b83a-f69b0c084886/chat';
+export interface ChatAgentResponse {
+  text: string;
+  recargar: boolean;
+}
+
+const DEFAULT_N8N_WEBHOOK = 'http://localhost:5678/webhook/cristaleria-agente';
 
 const getSessionId = (): string => {
   let sid = localStorage.getItem('mercado_cristales_chat_session');
@@ -20,7 +25,7 @@ const getSessionId = (): string => {
 };
 
 export const chatService = {
-  async sendMessageToN8n(userMessage: string): Promise<string> {
+  async sendMessageToN8n(userMessage: string): Promise<ChatAgentResponse> {
     const webhookUrl = import.meta.env.VITE_N8N_CHAT_WEBHOOK_URL || DEFAULT_N8N_WEBHOOK;
     const sessionId = getSessionId();
 
@@ -76,12 +81,16 @@ export const chatService = {
 
       const data = await response.json();
 
-      if (data.output) return data.output;
-      if (data.response) return data.response;
-      if (data.text) return data.text;
-      if (typeof data === 'string') return data;
+      const text =
+        data.output ||
+        data.response ||
+        data.text ||
+        (typeof data === 'string' ? data : JSON.stringify(data));
 
-      return JSON.stringify(data);
+      return {
+        text,
+        recargar: Boolean(data?.recargar)
+      };
     } catch (err: any) {
       console.error('Error al comunicarse con el Webhook de n8n:', err);
       throw new Error(`No se pudo conectar con el Asistente n8n. (${err.message})`);

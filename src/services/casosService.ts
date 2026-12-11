@@ -44,6 +44,8 @@ const mapCasoFromDB = (dbRow: any): SiniestroCaso => {
 
     aseguradoNombre: dbRow.asegurado_nombre,
     aseguradoTel: dbRow.asegurado_tel || '',
+    aseguradoEmail: dbRow.asegurado_email || undefined,
+    aceptaNotificaciones: dbRow.acepta_notificaciones ?? true,
     aseguradoDireccion: dbRow.asegurado_direccion,
     aseguradoCiudad: dbRow.asegurado_ciudad || 'Mar del Plata',
 
@@ -166,6 +168,8 @@ export const casosService = {
         fechaIngreso: new Date().toISOString(),
         aseguradoNombre: casoData.aseguradoNombre || 'Asegurado',
         aseguradoTel: casoData.aseguradoTel || '-',
+        aseguradoEmail: casoData.aseguradoEmail,
+        aceptaNotificaciones: casoData.aceptaNotificaciones ?? true,
         aseguradoDireccion: casoData.aseguradoDireccion || 'Dirección',
         aseguradoCiudad: casoData.aseguradoCiudad || 'Mar del Plata',
         prestadorAsignado: casoData.prestadorAsignado || 'Lolo',
@@ -207,6 +211,8 @@ export const casosService = {
       canal_ingreso: casoData.canalIngreso || 'MANUAL',
       asegurado_nombre: casoData.aseguradoNombre,
       asegurado_tel: casoData.aseguradoTel,
+      asegurado_email: casoData.aseguradoEmail || null,
+      acepta_notificaciones: casoData.aceptaNotificaciones ?? true,
       asegurado_direccion: casoData.aseguradoDireccion,
       asegurado_ciudad: casoData.aseguradoCiudad || 'Mar del Plata',
       detalle_trabajo: casoData.detalleTrabajo,
@@ -249,6 +255,11 @@ export const casosService = {
     if (!isSupabaseConfigured) return;
 
     const updatePayload: any = {};
+    if (partial.aseguradoTel !== undefined) updatePayload.asegurado_tel = partial.aseguradoTel;
+    if (partial.aseguradoEmail !== undefined) updatePayload.asegurado_email = partial.aseguradoEmail;
+    if (partial.aceptaNotificaciones !== undefined) updatePayload.acepta_notificaciones = partial.aceptaNotificaciones;
+    if (partial.aseguradoDireccion !== undefined) updatePayload.asegurado_direccion = partial.aseguradoDireccion;
+    if (partial.aseguradoCiudad !== undefined) updatePayload.asegurado_ciudad = partial.aseguradoCiudad;
     if (partial.estadoOperativo !== undefined) updatePayload.estado_operativo = partial.estadoOperativo;
     if (partial.estadoFinanciero !== undefined) updatePayload.estado_financiero = partial.estadoFinanciero;
     if (partial.causaCancelacion !== undefined) updatePayload.causa_cancelacion = partial.causaCancelacion;

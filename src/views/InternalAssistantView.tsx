@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { chatService, type ChatMessageItem } from '../services/chatService';
 import { ChatMessage } from '../components/chat/ChatMessage';
+import { useSiniestros } from '../context/SiniestrosContext';
 import { Bot, Send, Sparkles, HelpCircle, RefreshCw } from 'lucide-react';
 
 export const InternalAssistantView: React.FC = () => {
+  const { reloadCasos } = useSiniestros();
   const [messages, setMessages] = useState<ChatMessageItem[]>([
     {
       id: 'welcome',
       sender: 'assistant',
-      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés preguntarme el estado de cualquier siniestro, consultar montos pendientes de cobro, revisar la agenda de prestadores o buscar casos por aseguradora.',
+      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés consultarme por cualquier siniestro o pedirme cambios en la plataforma: cambiar estados (con aviso automático por WhatsApp y email al asegurado), actualizar datos de contacto, asignar prestadores o coordinar visitas.',
       timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -18,9 +20,9 @@ export const InternalAssistantView: React.FC = () => {
 
   const suggestedQuestions = [
     '¿En qué estado está el trabajo 1120?',
-    'Mostrame los casos demorados.',
-    '¿Qué trabajos tiene asignados Lolo?',
-    '¿Cuánto tenemos pendiente de cobro?'
+    'Pasá el trabajo 1120 a APROBADO',
+    'Asignale el prestador Lolo al trabajo 1120',
+    '¿Qué prestadores activos hay?'
   ];
 
   const scrollToBottom = () => {
@@ -47,7 +49,10 @@ export const InternalAssistantView: React.FC = () => {
     setIsTyping(true);
 
     try {
-      const responseText = await chatService.sendMessageToN8n(text);
+      const { text: responseText, recargar } = await chatService.sendMessageToN8n(text);
+      if (recargar) {
+        await reloadCasos();
+      }
       const botMsg: ChatMessageItem = {
         id: `msg-${Date.now() + 1}`,
         sender: 'assistant',
@@ -92,7 +97,7 @@ export const InternalAssistantView: React.FC = () => {
               </span>
             </h2>
             <p className="text-[11px] text-slate-400">
-              Consultas operativas y financieras en tiempo real
+              Consultas y modificaciones operativas en tiempo real
             </p>
           </div>
         </div>
