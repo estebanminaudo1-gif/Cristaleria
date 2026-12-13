@@ -5,6 +5,7 @@ import { casosService } from '../services/casosService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const isDemoModeEnabled = import.meta.env.VITE_ENABLE_DEMO_MODE === 'true';
+const isPublicAccess = import.meta.env.VITE_SKIP_AUTH === 'true';
 const LOCAL_STORAGE_KEY = 'mercado_cristales_casos_v3';
 
 // Purge legacy storage keys with created cases
@@ -111,6 +112,20 @@ export const SiniestrosProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   useEffect(() => {
     let isMounted = true;
 
+    if (isSupabaseConfigured && isPublicAccess) {
+      setUser(null);
+      setProfile({
+        id: 'public-admin',
+        nombre: 'Admin (Prueba)',
+        email: 'admin@cristaleria.local',
+        role: 'ADMIN'
+      });
+      setActiveRoleState('ADMIN');
+      setUnauthorizedError(null);
+      setAuthLoading(false);
+      return;
+    }
+
     if (isSupabaseConfigured) {
       const initAuthSession = async () => {
         setAuthLoading(true);
@@ -205,7 +220,7 @@ export const SiniestrosProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setLoading(true);
       try {
         if (isSupabaseConfigured) {
-          if (user && profile) {
+          if ((user && profile) || isPublicAccess) {
             const data = await casosService.getCasos();
             if (isMounted) setCasos(data);
           } else {
@@ -249,7 +264,7 @@ export const SiniestrosProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   // Recarga manual desde Supabase (usada cuando el Agente IA ejecuta cambios)
   const reloadCasos = useCallback(async () => {
-    if (!isSupabaseConfigured || !user || !profile) return;
+    if (!isSupabaseConfigured || ((!user || !profile) && !isPublicAccess)) return;
     try {
       const data = await casosService.getCasos();
       setCasos(data);
