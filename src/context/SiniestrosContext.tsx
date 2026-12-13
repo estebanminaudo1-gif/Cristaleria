@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { SiniestroCaso, EstadoOperativo, EstadoFinanciero, Role, DashboardKPIs, FotoDocumento } from '../types';
 import { casosService } from '../services/casosService';
@@ -40,6 +40,7 @@ interface SiniestrosContextType {
   clearError: () => void;
   logout: () => Promise<void>;
   kpis: DashboardKPIs;
+  reloadCasos: () => Promise<void>;
   getCasoById: (id: string) => SiniestroCaso | undefined;
   getCasoByToken: (token: string) => SiniestroCaso | undefined;
   addCaso: (casoData: Partial<SiniestroCaso>) => Promise<SiniestroCaso>;
@@ -244,6 +245,18 @@ export const SiniestrosProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     loadCasosData();
     return () => { isMounted = false; };
+  }, [user, profile]);
+
+  // Recarga manual desde Supabase (usada cuando el Agente IA ejecuta cambios)
+  const reloadCasos = useCallback(async () => {
+    if (!isSupabaseConfigured || !user || !profile) return;
+    try {
+      const data = await casosService.getCasos();
+      setCasos(data);
+    } catch (err: any) {
+      console.error('Error recargando casos:', err);
+      setError(err.message || 'Error al actualizar siniestros.');
+    }
   }, [user, profile]);
 
   // Persistir automáticamente cualquier cambio en localStorage en modo local/demo
@@ -652,6 +665,7 @@ export const SiniestrosProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         clearError,
         logout,
         kpis,
+        reloadCasos,
         getCasoById,
         getCasoByToken,
         addCaso,

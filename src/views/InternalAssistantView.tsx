@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { chatService, type ChatMessageItem } from '../services/chatService';
 import { ChatMessage } from '../components/chat/ChatMessage';
+import { useSiniestros } from '../context/SiniestrosContext';
 import { Bot, Send, Sparkles, HelpCircle, RefreshCw } from 'lucide-react';
 
 export const InternalAssistantView: React.FC = () => {
+  const { reloadCasos } = useSiniestros();
   const [messages, setMessages] = useState<ChatMessageItem[]>([
     {
       id: 'welcome',
       sender: 'assistant',
-      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés preguntarme el estado de cualquier siniestro, consultar montos pendientes de cobro, revisar la agenda de prestadores o buscar casos por aseguradora.',
+      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés pedirme cualquier operación sobre la plataforma: consultar o crear siniestros, cambiar estados (con email automático al ingresar y encuesta de satisfacción al cerrar), actualizar contacto o finanzas, cargar vidrios, asignar prestadores, coordinar visitas o enviar emails.',
       timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -18,9 +20,9 @@ export const InternalAssistantView: React.FC = () => {
 
   const suggestedQuestions = [
     '¿En qué estado está el trabajo 1120?',
-    'Mostrame los casos demorados.',
-    '¿Qué trabajos tiene asignados Lolo?',
-    '¿Cuánto tenemos pendiente de cobro?'
+    'Pasá el trabajo 1120 a DOCUMENTACION_COMPLETA',
+    'Creá un caso nuevo para BBVA',
+    'Mandale un mail al asegurado del trabajo 1120'
   ];
 
   const scrollToBottom = () => {
@@ -47,7 +49,10 @@ export const InternalAssistantView: React.FC = () => {
     setIsTyping(true);
 
     try {
-      const responseText = await chatService.sendMessageToN8n(text);
+      const { text: responseText, recargar } = await chatService.sendMessageToN8n(text);
+      if (recargar) {
+        await reloadCasos();
+      }
       const botMsg: ChatMessageItem = {
         id: `msg-${Date.now() + 1}`,
         sender: 'assistant',
@@ -92,7 +97,7 @@ export const InternalAssistantView: React.FC = () => {
               </span>
             </h2>
             <p className="text-[11px] text-slate-400">
-              Consultas operativas y financieras en tiempo real
+              Consultas y modificaciones operativas en tiempo real
             </p>
           </div>
         </div>
