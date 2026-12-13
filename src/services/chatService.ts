@@ -26,7 +26,10 @@ const getSessionId = (): string => {
 
 export const chatService = {
   async sendMessageToN8n(userMessage: string): Promise<ChatAgentResponse> {
-    const webhookUrl = import.meta.env.VITE_N8N_CHAT_WEBHOOK_URL || DEFAULT_N8N_WEBHOOK;
+    const webhookUrl =
+      import.meta.env.VITE_N8N_CHAT_ENDPOINT ||
+      import.meta.env.VITE_N8N_CHAT_WEBHOOK_URL ||
+      DEFAULT_N8N_WEBHOOK;
     const sessionId = getSessionId();
 
     // Obtener sesión de usuario real desde Supabase Auth
