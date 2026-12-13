@@ -62,8 +62,9 @@ const MainAppContent: React.FC = () => {
     );
   }
 
-  // 3. Si Supabase está conectado y el usuario no está autenticado o no tiene perfil válido, mostrar LoginView
-  if (isCloudConnected && (!user || !profile)) {
+  // 3. Si Supabase está conectado y el usuario no está autenticado o no tiene perfil válido, mostrar LoginView (salvo VITE_SKIP_AUTH=true)
+  const isPublicAccess = import.meta.env.VITE_SKIP_AUTH === 'true';
+  if (isCloudConnected && !isPublicAccess && (!user || !profile)) {
     return (
       <LoginView
         unauthorizedMessage={unauthorizedError}
