@@ -10,7 +10,7 @@ export const InternalAssistantView: React.FC = () => {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés consultarme por cualquier siniestro o pedirme cambios en la plataforma: cambiar estados (con aviso automático por email al asegurado), actualizar datos de contacto, asignar prestadores o coordinar visitas.',
+      text: '¡Hola! Soy el asistente IA de Mercado de Cristales. Podés pedirme cualquier operación sobre la plataforma: consultar o crear siniestros, cambiar estados (con email automático al ingresar y encuesta de satisfacción al cerrar), actualizar contacto o finanzas, cargar vidrios, asignar prestadores, coordinar visitas o enviar emails.',
       timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -20,9 +20,9 @@ export const InternalAssistantView: React.FC = () => {
 
   const suggestedQuestions = [
     '¿En qué estado está el trabajo 1120?',
-    'Pasá el trabajo 1120 a APROBADO',
-    'Asignale el prestador Lolo al trabajo 1120',
-    '¿Qué prestadores activos hay?'
+    'Pasá el trabajo 1120 a DOCUMENTACION_COMPLETA',
+    'Creá un caso nuevo para BBVA',
+    'Mandale un mail al asegurado del trabajo 1120'
   ];
 
   const scrollToBottom = () => {
